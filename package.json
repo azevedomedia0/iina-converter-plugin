@@ -1,0 +1,13 @@
+{
+  "name": "iina-convert",
+  "version": "0.1.0",
+  "description": "IINA plugin to convert the currently playing video into a standard .mp4 file",
+  "main": "index.js",
+  "scripts": {},
+  "keywords": ["iina", "plugin", "convert", "mp4", "ffmpeg"],
+  "author": "Steven Azevedo",
+  "license": "MIT",
+  "devDependencies": {
+    "iina-plugin-definition": "^0.99.3"
+  }
+}

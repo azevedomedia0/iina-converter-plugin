@@ -1,0 +1,21 @@
+{
+  "name": "Convert to MP4",
+  "identifier": "com.azevedomedia.iina-convert",
+  "version": "0.1.0",
+  "ghVersion": 1,
+  "ghRepo": "azevedomedia0/iina-converter-plugin",
+  "description": "Convert the currently playing video into a standard .mp4 file. Fast lossless remux when possible, automatic re-encode fallback (with a quality preset) when the source codec isn't MP4-compatible. Requires ffmpeg (brew install ffmpeg).",
+  "author": {
+    "name": "Steven Azevedo",
+    "url": "https://github.com/azevedomedia0"
+  },
+  "entry": "index.js",
+  "sidebarTab": { "name": "Convert to MP4" },
+  "preferenceDefaults": {
+    "quality": "balanced"
+  },
+  "permissions": [
+    "show-osd",
+    "file-system"
+  ]
+}

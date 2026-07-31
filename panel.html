@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css?family=Rubik:400,500,700&subset=latin-ext" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .content { height: 100%; }
+
+    #wrap {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 16px;
+      gap: 12px;
+    }
+
+    #file {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    #file .lbl {
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    #file .val {
+      font-family: Menlo, Monaco, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #quality .lbl {
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    #quality-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    #quality-hint {
+      font-size: 10px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: filter 0.12s ease, opacity 0.12s ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { filter: brightness(0.92); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .q-btn {
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .q-btn.active {
+      background: linear-gradient(90deg, #703BFF 0%, #00B8FE 100%);
+      border: none;
+    }
+
+    #btn-convert {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13px;
+      background: linear-gradient(90deg, #703BFF 0%, #00B8FE 100%);
+      color: #fff;
+    }
+
+    #status {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+      font-family: Menlo, Monaco, monospace;
+      min-height: 16px;
+    }
+    #status.success { color: #34C759; }
+    #status.error { color: #FF6B6B; }
+
+    #btn-reveal {
+      display: none;
+      background: transparent;
+      color: #00B8FE;
+      font-size: 11px;
+      padding: 4px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 300px) {
+      #wrap { padding: 12px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <div id="wrap">
+      <div id="file">
+        <div class="lbl">Now playing</div>
+        <div class="val" id="v-filename">No file loaded</div>
+      </div>
+
+      <div id="quality">
+        <div class="lbl">Quality (if re-encoding)</div>
+        <div id="quality-group">
+          <button class="q-btn" data-q="high">High</button>
+          <button class="q-btn" data-q="balanced">Balanced</button>
+          <button class="q-btn" data-q="small">Smaller</button>
+        </div>
+        <div id="quality-hint"></div>
+      </div>
+
+      <button id="btn-convert">Convert to MP4</button>
+
+      <div id="status"></div>
+      <button id="btn-reveal">Reveal in Finder</button>
+    </div>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

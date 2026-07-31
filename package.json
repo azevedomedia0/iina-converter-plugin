@@ -1,6 +1,6 @@
 {
   "name": "iina-convert",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "IINA plugin to convert the currently playing video into a standard .mp4 file",
   "main": "index.js",
   "scripts": {},

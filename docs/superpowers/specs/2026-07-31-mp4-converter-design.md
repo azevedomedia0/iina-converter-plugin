@@ -29,9 +29,11 @@ Resolve ffmpeg the same way as the trim plugin: `utils.fileInPath('ffmpeg')`, fa
 
 Three-tier attempt, stopping at the first success:
 
-1. **Remux** (fast, lossless): `-map 0 -c copy -c:s mov_text -movflags +faststart`. Converts text subtitle tracks (SRT/ASS) to `mov_text` so MP4 can hold them; works instantly for already-compatible sources (H.264/AAC, most `.mov` files).
+1. **Remux** (fast, lossless): `-map 0:v -map 0:a -map 0:s? -c copy -c:s mov_text -movflags +faststart`. Converts text subtitle tracks (SRT/ASS) to `mov_text` so MP4 can hold them; works instantly for already-compatible sources (H.264/AAC, most `.mov` files).
 2. **Re-encode** (fallback when remux fails — e.g. VP9/Opus from `.webm`, older codecs from `.avi`/`.flv`): `-c:v libx264 -preset veryfast -crf <quality> -c:a aac -c:s mov_text -movflags +faststart`.
-3. **Re-encode without subtitles** (fallback when attempt 2 fails too — e.g. image-based subtitle tracks that `mov_text` can't hold): same as attempt 2 but `-sn` instead of subtitle handling.
+3. **Re-encode without subtitles** (fallback when attempt 2 fails too — e.g. image-based subtitle tracks that `mov_text` can't hold): same as attempt 2 but mapping only `-map 0:v -map 0:a` (no subtitle map at all).
+
+**Important**: all three attempts map only video/audio/(optional)subtitle streams explicitly — never `-map 0` (everything). `.mov` files, especially from iPhones, commonly carry a `tmcd` timecode data track (and some carry GoPro-style metadata tracks); MP4 muxing fails outright if one of those gets mapped in (`Could not find tag for codec none in stream ...`), regardless of the `-c` settings used. This was caught during testing (a `.mov` conversion failed at exit 234 across all three attempts) and reproduced/fixed by restricting `-map` to `0:v`/`0:a`/`0:s?`. ffmpeg's MP4 muxer regenerates a valid native timecode track on its own from the video stream's metadata, so nothing is lost.
 
 Quality presets (only relevant to attempts 2/3): High (`crf 18`), Balanced (`crf 23`, default), Smaller (`crf 28`). Persisted across videos via `iina.preferences` (`preferenceDefaults.quality` in `Info.json`).
 

@@ -135,10 +135,17 @@ async function handleConvert() {
 
   setStatus('busy', 'Converting… (fast remux)');
 
+  // Only ever map video/audio/subtitle streams. Mapping everything (-map 0) pulls in
+  // data tracks (e.g. the `tmcd` timecode track common in .mov files from iPhones,
+  // or GoPro metadata tracks) that MP4 can't hold ("Could not find tag for codec none
+  // in stream ..."), which fails muxing outright regardless of -c settings.
+  const MAP_AV_SUB = ['-map', '0:v', '-map', '0:a', '-map', '0:s?'];
+  const MAP_AV = ['-map', '0:v', '-map', '0:a'];
+
   // Attempt 1: lossless remux, converting text subtitles to mov_text.
   let result = await runFfmpeg(ffmpegPath, [
     '-i', info.inputPath,
-    '-map', '0',
+    ...MAP_AV_SUB,
     '-c', 'copy',
     '-c:s', 'mov_text',
     '-movflags', '+faststart',
@@ -150,7 +157,7 @@ async function handleConvert() {
     // Attempt 2: re-encode video/audio, still try to keep subtitles.
     result = await runFfmpeg(ffmpegPath, [
       '-i', info.inputPath,
-      '-map', '0',
+      ...MAP_AV_SUB,
       '-c:v', 'libx264',
       '-preset', 'veryfast',
       '-crf', crf,
@@ -166,12 +173,11 @@ async function handleConvert() {
     // that mov_text can't hold).
     result = await runFfmpeg(ffmpegPath, [
       '-i', info.inputPath,
-      '-map', '0',
+      ...MAP_AV,
       '-c:v', 'libx264',
       '-preset', 'veryfast',
       '-crf', crf,
       '-c:a', 'aac',
-      '-sn',
       '-movflags', '+faststart',
       '-y', outputPath
     ]);

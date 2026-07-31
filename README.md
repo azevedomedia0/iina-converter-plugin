@@ -1,3 +1,5 @@
+<img src="iina_converter_logo.png" alt="IINA Convert to MP4 Plugin" width="500"/>
+
 # Convert to MP4
 
 An [IINA](https://iina.io) plugin that converts the currently playing video into a standard `.mp4` file, right from the sidebar.

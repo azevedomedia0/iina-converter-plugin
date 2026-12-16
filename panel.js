@@ -8,6 +8,33 @@
     try { iina.postMessage(name, data || {}); } catch (_) {}
   }
 
+  function onAccent(hex) {
+    const h = String(hex || '').replace('#', '');
+    if (!/^[0-9A-Fa-f]{6}$/.test(h)) return '#fff';
+    const y = (parseInt(h.slice(0, 2), 16) * 299 +
+      parseInt(h.slice(2, 4), 16) * 587 +
+      parseInt(h.slice(4, 6), 16) * 114) / 1000;
+    return y > 160 ? '#1d1d1f' : '#fff';
+  }
+
+  function applyTheme(d) {
+    const root = document.documentElement;
+    if (d.appearance === 'light' || d.appearance === 'dark') {
+      root.setAttribute('data-appearance', d.appearance);
+    } else {
+      root.removeAttribute('data-appearance');
+    }
+    if (d.accent) {
+      root.style.setProperty('--accent', d.accent);
+      root.style.setProperty('--on-accent', onAccent(d.accent));
+      root.classList.add('has-accent');
+    } else {
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--on-accent');
+      root.classList.remove('has-accent');
+    }
+  }
+
   const fnameEl = document.getElementById('v-filename');
   const convertBtn = document.getElementById('btn-convert');
   const statusEl = document.getElementById('status');
@@ -31,6 +58,7 @@
   });
 
   function render(d) {
+    applyTheme(d || {});
     fnameEl.textContent = d.filename || 'No file loaded';
 
     qBtns.forEach((btn) => {

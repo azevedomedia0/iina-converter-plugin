@@ -7,6 +7,9 @@ let quality = preferences.get('quality') || 'balanced';
 let phase = 'idle';       // 'idle' | 'busy' | 'success' | 'error'
 let message = '';
 let revealPath = null;
+// IINA 1.5.1+ reports the player appearance and the system accent color.
+// 1.5.2 paints the sidebar with Liquid Glass, so the panel follows these.
+let theme = { appearance: null, accent: null };
 
 const QUALITY_CRF = { high: 18, balanced: 23, small: 28 };
 
@@ -46,6 +49,7 @@ function setupSidebar() {
     if (!QUALITY_CRF[d.quality]) return;
     quality = d.quality;
     preferences.set('quality', quality);
+    try { preferences.sync(); } catch (_) {}
     pushState();
   });
   sidebar.onMessage('convert', () => { handleConvert(); });
@@ -64,8 +68,23 @@ function fileInfo() {
   return { inputPath, filename, ext, isMp4: ext === 'mp4' };
 }
 
+function readTheme() {
+  try {
+    if (typeof core.getTheme !== 'function') return { appearance: null, accent: null };
+    const t = core.getTheme() || {};
+    const appearance = t.appearance === 'light' || t.appearance === 'dark' ? t.appearance : null;
+    const accent = typeof t.accentColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(t.accentColor)
+      ? t.accentColor
+      : null;
+    return { appearance, accent };
+  } catch (_) {
+    return { appearance: null, accent: null };
+  }
+}
+
 function pushState() {
   if (!sbReady) return;
+  theme = readTheme();
   const info = fileInfo();
   try {
     sidebar.postMessage('state', {
@@ -74,9 +93,20 @@ function pushState() {
       quality,
       phase,
       message,
-      canReveal: !!revealPath
+      canReveal: !!revealPath,
+      appearance: theme.appearance,
+      accent: theme.accent
     });
   } catch (_) {}
+}
+
+if (typeof core.getTheme === 'function') {
+  setInterval(() => {
+    if (!sbReady) return;
+    const next = readTheme();
+    if (next.appearance === theme.appearance && next.accent === theme.accent) return;
+    pushState();
+  }, 1000);
 }
 
 // ── ffmpeg resolution ─────────────────────────────────────────────────────────

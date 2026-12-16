@@ -13,9 +13,11 @@ An [IINA](https://iina.io) plugin that converts the currently playing video into
 - **Quality presets** — High / Balanced / Smaller (`crf` 18/23/28), remembered between videos.
 - **Non-destructive** — writes a new file next to the original; never overwrites an existing file (auto-suggests `name 2.mp4` instead), never touches the source.
 - **Reveal in Finder** after a successful conversion.
+- **Matches IINA 1.5.2** — the sidebar follows the player’s light or dark appearance, and the convert controls use the system accent color.
 
 ## Requirements
 
+- [IINA](https://iina.io) 1.5.2. Earlier releases can still load the plugin; appearance and accent matching needs `core.getTheme()` (IINA 1.5.1 or later).
 - [ffmpeg](https://ffmpeg.org) — install with `brew install ffmpeg`.
 
 ## Usage

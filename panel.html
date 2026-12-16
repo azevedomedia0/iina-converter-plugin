@@ -6,13 +6,66 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* Light is the default. Dark follows the player appearance (IINA 1.5.2
+       Liquid Glass sidebar). Accent comes from core.getTheme() when present. */
+    :root {
+      color-scheme: light;
+      --text: #1d1d1f;
+      --muted: rgba(0, 0, 0, 0.55);
+      --faint: rgba(0, 0, 0, 0.42);
+      --card: rgba(0, 0, 0, 0.045);
+      --line: rgba(0, 0, 0, 0.08);
+      --chip: rgba(0, 0, 0, 0.05);
+      --chip-line: rgba(0, 0, 0, 0.12);
+      --success: #248a3d;
+      --error: #d70015;
+      --reveal-bg: #1d1d1f;
+      --reveal-fg: #fff;
+      --accent: #703BFF;
+      --accent-end: #00B8FE;
+      --on-accent: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-appearance="light"]) {
+        color-scheme: dark;
+        --text: #fff;
+        --muted: rgba(255, 255, 255, 0.55);
+        --faint: rgba(255, 255, 255, 0.4);
+        --card: rgba(255, 255, 255, 0.06);
+        --line: rgba(255, 255, 255, 0.08);
+        --chip: rgba(255, 255, 255, 0.06);
+        --chip-line: rgba(255, 255, 255, 0.12);
+        --success: #34C759;
+        --error: #FF6B6B;
+        --reveal-bg: #fff;
+        --reveal-fg: #000;
+      }
+    }
+    :root[data-appearance="dark"] {
+      color-scheme: dark;
+      --text: #fff;
+      --muted: rgba(255, 255, 255, 0.55);
+      --faint: rgba(255, 255, 255, 0.4);
+      --card: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.08);
+      --chip: rgba(255, 255, 255, 0.06);
+      --chip-line: rgba(255, 255, 255, 0.12);
+      --success: #34C759;
+      --error: #FF6B6B;
+      --reveal-bg: #fff;
+      --reveal-fg: #000;
+    }
+    :root[data-appearance="light"] {
+      color-scheme: light;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: transparent;
       font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #fff;
+      color: var(--text);
       -webkit-user-select: none;
       user-select: none;
     }
@@ -21,15 +74,17 @@
 
     #wrap {
       height: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       padding: 14px 16px 16px;
       gap: 12px;
+      overflow-y: auto;
     }
 
     #file {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px 12px;
     }
@@ -37,7 +92,7 @@
       font-size: 10px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
+      color: var(--muted);
       margin-bottom: 4px;
       font-weight: 500;
     }
@@ -54,7 +109,7 @@
       font-size: 10px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
+      color: var(--muted);
       margin-bottom: 6px;
       font-weight: 500;
     }
@@ -65,7 +120,7 @@
     }
     #quality-hint {
       font-size: 10px;
-      color: rgba(255,255,255,0.4);
+      color: var(--faint);
       margin-top: 6px;
       text-align: center;
     }
@@ -88,37 +143,44 @@
       border-radius: 8px;
       padding: 6px 4px;
       font-size: 11px;
-      background: rgba(255,255,255,0.06);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--chip);
+      color: var(--text);
+      border: 1px solid var(--chip-line);
     }
     .q-btn.active {
-      background: linear-gradient(90deg, #703BFF 0%, #00B8FE 100%);
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-end) 100%);
+      color: var(--on-accent);
       border: none;
+    }
+    html.has-accent .q-btn.active {
+      background: var(--accent);
     }
 
     #btn-convert {
       width: 100%;
       padding: 10px 14px;
       font-size: 13px;
-      background: linear-gradient(90deg, #703BFF 0%, #00B8FE 100%);
-      color: #fff;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-end) 100%);
+      color: var(--on-accent);
+    }
+    html.has-accent #btn-convert {
+      background: var(--accent);
     }
 
     #status {
       text-align: center;
       font-size: 12px;
-      color: rgba(255,255,255,0.55);
+      color: var(--muted);
       font-family: Menlo, Monaco, monospace;
       min-height: 16px;
     }
-    #status.success { color: #34C759; }
-    #status.error { color: #FF6B6B; }
+    #status.success { color: var(--success); }
+    #status.error { color: var(--error); }
 
     #btn-reveal {
       display: none;
-      background: #fff;
-      color: #000;
+      background: var(--reveal-bg);
+      color: var(--reveal-fg);
       font-size: 12px;
       padding: 7px 16px;
       margin: 0 auto;
